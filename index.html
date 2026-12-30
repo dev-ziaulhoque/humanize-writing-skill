@@ -68,7 +68,7 @@ Draft:
 ${$("draft").value.trim()}`;
 }
 
-$("copy").addEventListener("click", async () => {
+$("copy").addEventListener("click", () => {
   if (!$("draft").value.trim()) {
     $("status").textContent = "আগে লেখা paste করুন।";
     $("draft").focus();
@@ -76,15 +76,13 @@ $("copy").addEventListener("click", async () => {
   }
   const out = $("out");
   out.value = buildPrompt();
-  try {
-    await navigator.clipboard.writeText(out.value);
-    out.hidden = true;
-    $("status").textContent = "Copy হয়েছে। এবার নিচের একটা খুলে paste করুন।";
-  } catch {
-    out.hidden = false;
-    out.select();
-    $("status").textContent = "নিচের box থেকে Ctrl+C দিয়ে copy করুন।";
-  }
+  out.hidden = false;
+  out.select();
+  // synchronous copy: the async clipboard API can stay pending and show nothing
+  const ok = document.execCommand("copy");
+  $("status").textContent = ok
+    ? "Copy হয়েছে। এবার নিচের একটা খুলে paste করুন।"
+    : "নিচের box থেকে Ctrl+C দিয়ে copy করুন।";
 });
 </script>
 </body>
