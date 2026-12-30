@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Humanize Writing</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 680px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin-bottom: 0; }
+  label { display: block; font-weight: 600; margin: 20px 0 6px; }
+  textarea, select, button { font: inherit; width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #8886; }
+  textarea { resize: vertical; }
+  button { margin-top: 20px; background: #1f6feb; color: #fff; border: 0; font-weight: 600; cursor: pointer; }
+  .apps a { margin-right: 16px; }
+  .note { font-size: .9rem; opacity: .75; }
+  #status { font-weight: 600; min-height: 1.6em; }
+</style>
+</head>
+<body>
+<h1>Humanize Writing</h1>
+<p>AI-এর মতো শোনায় এমন লেখাকে সহজ, স্বাভাবিক করুন। কিছু install করতে হবে না।</p>
+
+<label for="draft">১. আপনার লেখা paste করুন</label>
+<textarea id="draft" rows="9"></textarea>
+
+<label for="type">২. লেখার ধরন</label>
+<select id="type">
+  <option value="Email: short, direct, warm. Say what happened and what is needed.">Email</option>
+  <option value="Cover letter: first person, plain. One real event beats a list of strengths.">Cover Letter</option>
+  <option value="Research abstract: formal. Keep method names and technical terms. No contractions, no chat.">Research Paper</option>
+  <option value="Blog post: a personal point of view, only if the draft or details give one.">Blog Post</option>
+  <option value="Paragraph or essay: a clear position, one idea at a time.">Paragraph / Essay</option>
+</select>
+
+<label for="facts">৩. নিজের কিছু সত্যি তথ্য (না দিলেও চলবে)</label>
+<textarea id="facts" rows="3" placeholder="যেমন: ঘটনা, নাম, তারিখ, কে পড়বে"></textarea>
+
+<button id="copy" type="button">৪. Prompt copy করুন</button>
+<p id="status" role="status"></p>
+<p class="apps">৫. যেকোনো একটা খুলে paste (Ctrl+V) করুন:<br>
+  <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+  <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+  <a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
+</p>
+<textarea id="out" rows="8" readonly hidden></textarea>
+
+<p class="note">এই page আপনার লেখা কোথাও পাঠায় না। Detector-এ pass করবে এমন guarantee নেই। Output পড়ে যাচাই করুন, আর আপনার school বা অফিসের AI ব্যবহারের নিয়ম মানুন।
+<a href="https://github.com/dev-ziaulhoque/humanize-writing-skill">Skill file (GitHub)</a></p>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function buildPrompt() {
+  return `Rewrite the draft below so it reads the way a real person writes. Keep the meaning, facts and format.
+
+Rules:
+- Never invent experiences, people, numbers or sources. If a detail is missing, leave a bracket such as [your example].
+- Remove stock openers and closers, inflated phrases, habitual linking words (Moreover, Furthermore), groups of three, "not X, but Y" constructions, self-answering rhetorical questions and em dashes.
+- Say the point first, in everyday words. Mix short and long sentences. Stop when the content ends.
+- ${$("type").value}
+- Write in the same language as the draft. Reply with the rewrite only.
+
+True details from the author:
+${$("facts").value.trim() || "(none given)"}
+
+Draft:
+${$("draft").value.trim()}`;
+}
+
+$("copy").addEventListener("click", async () => {
+  if (!$("draft").value.trim()) {
+    $("status").textContent = "আগে লেখা paste করুন।";
+    $("draft").focus();
+    return;
+  }
+  const out = $("out");
+  out.value = buildPrompt();
+  try {
+    await navigator.clipboard.writeText(out.value);
+    out.hidden = true;
+    $("status").textContent = "Copy হয়েছে। এবার নিচের একটা খুলে paste করুন।";
+  } catch {
+    out.hidden = false;
+    out.select();
+    $("status").textContent = "নিচের box থেকে Ctrl+C দিয়ে copy করুন।";
+  }
+});
+</script>
+</body>
+</html>

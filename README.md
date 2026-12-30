@@ -2,6 +2,12 @@
 
 A Claude skill that rewrites stiff, AI-sounding drafts so they read the way a person writes, without inventing facts.
 
+## Use it in the browser (no install)
+
+https://dev-ziaulhoque.github.io/humanize-writing-skill/
+
+Paste your draft, copy the prompt, then paste it into Claude, ChatGPT or Gemini.
+
 ## Install
 
 **claude.ai:** download [humanize-writing-skill.zip](humanize-writing-skill.zip), then upload it under Skills in Settings / Customize and turn it on. Skills need code execution enabled.
