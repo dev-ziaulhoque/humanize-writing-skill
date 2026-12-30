@@ -5,51 +5,118 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Humanize Writing</title>
 <style>
-  :root { color-scheme: light dark; }
-  body { font: 16px/1.6 system-ui, sans-serif; max-width: 680px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { font-size: 1.6rem; margin-bottom: 0; }
-  label { display: block; font-weight: 600; margin: 20px 0 6px; }
-  textarea, select, button { font: inherit; width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #8886; }
-  textarea { resize: vertical; }
-  button { margin-top: 20px; background: #1f6feb; color: #fff; border: 0; font-weight: 600; cursor: pointer; }
-  .apps a { margin-right: 16px; }
-  .note { font-size: .9rem; opacity: .75; }
-  #status { font-weight: 600; min-height: 1.6em; }
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f6fb; --card: #fff; --text: #172033; --muted: #5c667a;
+    --line: #dfe3ec; --brand: #4f46e5; --soft: #eef0ff; --ok: #0f7b4b; --okbg: #e6f6ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1220; --card: #191d2e; --text: #eef0f8; --muted: #a2aac0;
+      --line: #2e344a; --brand: #7c74ff; --soft: #252a47; --ok: #7ee2b0; --okbg: #14342a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, "Noto Sans Bengali", sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 28px 16px 48px; }
+  h1 { font-size: 1.8rem; line-height: 1.35; margin: 0 0 6px; text-align: center; }
+  .sub { color: var(--muted); text-align: center; margin: 0 0 20px; }
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; list-style: none; padding: 0; margin: 0 0 20px; }
+  .how li { background: var(--soft); border-radius: 12px; padding: 10px 8px; text-align: center; font-size: .9rem; line-height: 1.4; }
+  .how b { display: block; font-size: 1.5rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+  h2 { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; margin: 0 0 10px; }
+  .num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 1rem; }
+  textarea { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; resize: vertical; }
+  textarea.error { border-color: #e5484d; border-width: 2px; }
+  .row { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; color: var(--muted); font-size: .9rem; }
+  .link { background: none; border: 0; padding: 0; color: var(--brand); font: inherit; font-weight: 600; cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+  .chips input { position: absolute; opacity: 0; }
+  .chips span { display: block; border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .chips input:checked + span { border-color: var(--brand); background: var(--brand); color: #fff; }
+  .chips input:focus-visible + span { outline: 3px solid var(--brand); outline-offset: 2px; }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; color: var(--brand); font-weight: 600; }
+  details textarea { margin-top: 8px; }
+  .big { display: block; width: 100%; border: 0; border-radius: 14px; background: var(--brand); color: #fff; font: inherit; font-size: 1.15rem; font-weight: 700; padding: 15px; cursor: pointer; }
+  #error { color: #e5484d; font-weight: 600; text-align: center; margin: 10px 0 0; }
+  #result { scroll-margin-top: 12px; }
+  .done { background: var(--okbg); color: var(--ok); border-radius: 12px; padding: 10px 14px; font-weight: 700; margin: 0 0 14px; }
+  .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .apps a { text-align: center; text-decoration: none; border: 2px solid var(--brand); border-radius: 12px; padding: 12px 4px; color: var(--brand); font-weight: 700; }
+  .apps a:hover { background: var(--brand); color: #fff; }
+  .paste { margin: 14px 0 0; padding-left: 22px; }
+  kbd { border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 6px; padding: 0 6px; font: inherit; font-size: .9rem; background: var(--bg); }
+  .note { color: var(--muted); font-size: .88rem; text-align: center; margin-top: 22px; }
+  .note a { color: inherit; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<h1>Humanize Writing</h1>
-<p>AI-এর মতো শোনায় এমন লেখাকে সহজ, স্বাভাবিক করুন। কিছু install করতে হবে না।</p>
+<main>
+  <h1>AI-এর মতো লেখাকে<br>মানুষের মতো করুন</h1>
+  <p class="sub">ফ্রি। কিছু install বা sign up করতে হবে না।</p>
 
-<label for="draft">১. আপনার লেখা paste করুন</label>
-<textarea id="draft" rows="9"></textarea>
+  <ol class="how">
+    <li><b>📝</b>এখানে লেখা দিন</li>
+    <li><b>📋</b>বাটন চাপুন</li>
+    <li><b>✨</b>AI app-এ paste করুন, নতুন লেখা পাবেন</li>
+  </ol>
 
-<label for="type">২. লেখার ধরন</label>
-<select id="type">
-  <option value="Email: short, direct, warm. Say what happened and what is needed.">Email</option>
-  <option value="Cover letter: first person, plain. One real event beats a list of strengths.">Cover Letter</option>
-  <option value="Research abstract: formal. Keep method names and technical terms. No contractions, no chat.">Research Paper</option>
-  <option value="Blog post: a personal point of view, only if the draft or details give one.">Blog Post</option>
-  <option value="Paragraph or essay: a clear position, one idea at a time.">Paragraph / Essay</option>
-</select>
+  <section class="card">
+    <h2><span class="num">১</span>আপনার লেখা দিন</h2>
+    <textarea id="draft" rows="7" aria-label="আপনার লেখা" placeholder="যে লেখাটা ঠিক করতে চান, সেটা এখানে paste করুন"></textarea>
+    <div class="row">
+      <button class="link" type="button" id="sample">একটা উদাহরণ দেখুন</button>
+      <span id="count">০টি শব্দ</span>
+    </div>
+  </section>
 
-<label for="facts">৩. নিজের কিছু সত্যি তথ্য (না দিলেও চলবে)</label>
-<textarea id="facts" rows="3" placeholder="যেমন: ঘটনা, নাম, তারিখ, কে পড়বে"></textarea>
+  <section class="card">
+    <h2><span class="num">২</span>এটা কী ধরনের লেখা?</h2>
+    <fieldset class="chips" id="types">
+      <label><input type="radio" name="type" checked value="Email: short, direct, warm. Say what happened and what is needed."><span>ইমেইল</span></label>
+      <label><input type="radio" name="type" value="Cover letter: first person, plain. One real event beats a list of strengths."><span>Cover Letter</span></label>
+      <label><input type="radio" name="type" value="Research abstract: formal. Keep method names and technical terms. No contractions, no chat."><span>Research Paper</span></label>
+      <label><input type="radio" name="type" value="Blog post: a personal point of view, only if the draft or details give one."><span>Blog</span></label>
+      <label><input type="radio" name="type" value="Paragraph or essay: a clear position, one idea at a time."><span>Paragraph / Essay</span></label>
+    </fieldset>
+    <details>
+      <summary>নিজের কিছু তথ্য যোগ করুন (ইচ্ছা হলে)</summary>
+      <textarea id="facts" rows="3" aria-label="নিজের তথ্য" placeholder="সত্যি কথা লিখুন। যেমন: কী হয়েছিল, কবে, কে পড়বে"></textarea>
+    </details>
+  </section>
 
-<button id="copy" type="button">৪. Prompt copy করুন</button>
-<p id="status" role="status"></p>
-<p class="apps">৫. যেকোনো একটা খুলে paste (Ctrl+V) করুন:<br>
-  <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
-  <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
-  <a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
-</p>
-<textarea id="out" rows="8" readonly hidden></textarea>
+  <button class="big" type="button" id="make">📋 তৈরি করে Copy করুন</button>
+  <p id="error" role="alert" hidden></p>
 
-<p class="note">এই page আপনার লেখা কোথাও পাঠায় না। Detector-এ pass করবে এমন guarantee নেই। Output পড়ে যাচাই করুন, আর আপনার school বা অফিসের AI ব্যবহারের নিয়ম মানুন।
-<a href="https://github.com/dev-ziaulhoque/humanize-writing-skill">Skill file (GitHub)</a></p>
+  <section class="card" id="result" hidden aria-live="polite" style="margin-top:14px">
+    <p class="done" id="done"></p>
+    <h2><span class="num">৩</span>যেকোনো একটা AI app খুলুন</h2>
+    <div class="apps">
+      <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+      <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+      <a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a>
+    </div>
+    <ol class="paste">
+      <li>লেখার ঘরে click করুন</li>
+      <li>Paste করুন: কম্পিউটারে <kbd>Ctrl</kbd> + <kbd>V</kbd>, ফোনে চেপে ধরে <b>Paste</b></li>
+      <li><kbd>Enter</kbd> বা Send চাপুন। আপনার নতুন লেখা চলে আসবে</li>
+    </ol>
+    <details id="peek">
+      <summary>কী copy হলো দেখুন</summary>
+      <textarea id="out" rows="8" readonly aria-label="Copy হওয়া লেখা"></textarea>
+    </details>
+  </section>
+
+  <p class="note">এই page আপনার লেখা কোথাও পাঠায় না। AI detector-এ pass করবে, এমন নিশ্চয়তা নেই। নতুন লেখাটা পড়ে মিলিয়ে নিন, আর আপনার school বা অফিসের AI ব্যবহারের নিয়ম মানুন।<br>
+  <a href="https://github.com/dev-ziaulhoque/humanize-writing-skill">GitHub</a></p>
+</main>
 
 <script>
 const $ = id => document.getElementById(id);
+const bn = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
 
 function buildPrompt() {
   return `Rewrite the draft below so it reads the way a real person writes. Keep the meaning, facts and format.
@@ -58,7 +125,7 @@ Rules:
 - Never invent experiences, people, numbers or sources. If a detail is missing, leave a bracket such as [your example].
 - Remove stock openers and closers, inflated phrases, habitual linking words (Moreover, Furthermore), groups of three, "not X, but Y" constructions, self-answering rhetorical questions and em dashes.
 - Say the point first, in everyday words. Mix short and long sentences. Stop when the content ends.
-- ${$("type").value}
+- ${document.querySelector("input[name=type]:checked").value}
 - Write in the same language as the draft. Reply with the rewrite only.
 
 True details from the author:
@@ -68,21 +135,57 @@ Draft:
 ${$("draft").value.trim()}`;
 }
 
-$("copy").addEventListener("click", () => {
+// synchronous copy: the async clipboard API can stay pending and show nothing
+function copy(text) {
+  const box = document.createElement("textarea");
+  box.value = text;
+  box.setAttribute("readonly", "");
+  box.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  document.body.appendChild(box);
+  box.select();
+  box.setSelectionRange(0, text.length);
+  const ok = document.execCommand("copy");
+  box.remove();
+  return ok;
+}
+
+// any change makes the copied text out of date
+function reset() {
+  $("result").hidden = true;
+  $("error").hidden = true;
+  $("draft").classList.remove("error");
+  const words = $("draft").value.trim().split(/\s+/).filter(Boolean).length;
+  $("count").textContent = bn(words) + "টি শব্দ";
+}
+
+$("draft").addEventListener("input", reset);
+$("facts").addEventListener("input", reset);
+$("types").addEventListener("change", reset);
+
+$("sample").addEventListener("click", () => {
+  $("draft").value = "I hope this email finds you well. I am writing to kindly request that we reschedule our project review meeting, which is currently set for Friday at 3:00 PM. Thank you for your understanding and flexibility.";
+  document.querySelector("input[name=type]").checked = true;
+  reset();
+});
+
+$("make").addEventListener("click", () => {
   if (!$("draft").value.trim()) {
-    $("status").textContent = "আগে লেখা paste করুন।";
+    $("error").textContent = "আগে ১ নম্বর ঘরে আপনার লেখা দিন।";
+    $("error").hidden = false;
+    $("draft").classList.add("error");
     $("draft").focus();
     return;
   }
-  const out = $("out");
-  out.value = buildPrompt();
-  out.hidden = false;
-  out.select();
-  // synchronous copy: the async clipboard API can stay pending and show nothing
-  const ok = document.execCommand("copy");
-  $("status").textContent = ok
-    ? "Copy হয়েছে। এবার নিচের একটা খুলে paste করুন।"
-    : "নিচের box থেকে Ctrl+C দিয়ে copy করুন।";
+  reset();
+  const text = buildPrompt();
+  $("out").value = text;
+  const ok = copy(text);
+  $("result").hidden = false;
+  $("done").textContent = ok
+    ? "✅ Copy হয়ে গেছে! এবার নিচের ধাপগুলো করুন।"
+    : "Copy হয়নি। নিচের ঘরের সব লেখা select করে copy করুন।";
+  $("peek").open = !ok;
+  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 </script>
 </body>
